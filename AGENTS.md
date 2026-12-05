@@ -81,6 +81,10 @@ These models are primarily defined in Go ([`go/internal/database/datastore/model
 - **`RepoIndex` / `RepoIndexBucket`**: File-hash index of C/C++ library releases, written by the indexer (`gcp/indexer/`) and read by the API's `determineversion` endpoint.
 - **`Bug`**: Legacy entity, now only written by the OSS-Fuzz pipeline (see the Python section).
 
+### Severity Normalization
+- **`advisory_severities` (PostgreSQL table)**: Derived severity index populated inside the worker's PostgreSQL `Write` transaction. Rows are keyed by `(advisory_id, severity_source, vector)` and store the common `normalized_value`, `normalized_score`, CVSS version, and original severity type. Datastore reads derive equivalent rows from full records during the migration period.
+- **Normalization and arbitration**: [`go/internal/severity/`](go/internal/severity/) parses CVSS v2/v3.0/v3.1/v4.0 vectors (plus Ubuntu priorities and legacy numeric scores), maps them to the shared `none`/`low`/`medium`/`high`/`critical` scale, and deterministically arbitrates conflicts. Higher normalized severity wins; ties prefer `CNA`, then `NVD`, then explicit `SELF`/implicit home-database assessments, then newer CVSS versions and lexical vector order. Use `ResolveAdvisories` with all IDs in an alias group when merging records.
+
 ---
 
 ## Setup Commands
@@ -361,6 +365,7 @@ All Go microservices are compiled using a single, unified multi-target Dockerfil
 - **`importer/`**: Core importer engine (Git, REST, and GCS bucket source handling, deletion detection, reconciliation) used by `cmd/importer`.
 - **`recoverer/`**: Core engine and handlers for the Go recoverer.
 - **`models/`**: Storage-agnostic domain types and store interfaces. Code should depend on these, not on a concrete database package.
+- **`severity/`**: CVSS/Ubuntu severity parsing, source-independent normalization, and deterministic conflict arbitration. `advisory_severities` rows are derived here and written by the PostgreSQL vulnerability store.
 - **`gcs/`**: GCS helpers (fast parallel bucket listing) and GCS-backed linter/triage result stores.
 - **`sharding/`**: Datastore key-range sharding used to parallelize batch jobs such as `relations`.
 - **`osvutil/`**: Small shared utilities: request `batcher/`, OSV schema validation (`schema/`), `safe/` helpers, and event helpers.

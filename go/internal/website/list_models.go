@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/google/osv.dev/go/internal/models"
-	"github.com/ossf/osv-schema/bindings/go/osvschema"
+	"github.com/google/osv.dev/go/internal/severity"
 )
 
 // EcosystemCount represents an ecosystem filter option and its vulnerability count.
@@ -113,35 +113,19 @@ func (v ListedVulnerabilityDisplay) RemainingPackageCount() int {
 	return max(0, len(v.Packages)-5)
 }
 
-func cvssRank(t osvschema.Severity_Type) int {
-	switch t {
-	case osvschema.Severity_CVSS_V4:
-		return 3
-	case osvschema.Severity_CVSS_V3:
-		return 2
-	case osvschema.Severity_CVSS_V2:
-		return 1
-	default:
-		return 0
-	}
-}
-
-// PrimarySeverity returns the computed SeverityDisplay for the primary severity entry.
+// PrimarySeverity returns the display for the severity entry selected by
+// osv.dev's source-independent arbitration rules.
 func (v ListedVulnerabilityDisplay) PrimarySeverity() *SeverityDisplay {
-	var bestDisplay *SeverityDisplay
-	bestRank := 0
-
-	for _, sev := range v.Severities {
-		if display, ok := ParseSeverityDisplay(sev.GetType(), sev.GetScore(), v.ID); ok {
-			rank := cvssRank(sev.GetType())
-			if rank > bestRank {
-				bestRank = rank
-				bestDisplay = &display
-			}
-		}
+	resolution := severity.Resolve(severity.NormalizeAdvisory(v.ID, v.Severities).Normalized)
+	if resolution == nil || resolution.Selected == nil {
+		return nil
+	}
+	selected := resolution.Selected
+	if display, ok := ParseSeverityDisplay(selected.Type, selected.Vector, v.ID); ok {
+		return &display
 	}
 
-	return bestDisplay
+	return nil
 }
 
 // ListPageData holds the page context passed to list.html template.

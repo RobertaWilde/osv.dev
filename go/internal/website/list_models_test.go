@@ -147,6 +147,25 @@ func TestPrimarySeverity_Ranking(t *testing.T) {
 	}
 }
 
+func TestPrimarySeverity_ArbitratesNormalizedConflict(t *testing.T) {
+	t.Parallel()
+
+	display := ListedVulnerabilityDisplay{
+		Severities: []*osvschema.Severity{
+			{Type: osvschema.Severity_CVSS_V2, Score: "AV:N/AC:L/Au:N/C:C/I:C/A:C"},
+			{Type: osvschema.Severity_CVSS_V4, Score: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"},
+		},
+	}
+
+	sev := display.PrimarySeverity()
+	if sev == nil {
+		t.Fatal("PrimarySeverity() = nil, want non-nil")
+	}
+	if sev.Type != "CVSS_V2" || sev.Level != "critical" {
+		t.Errorf("PrimarySeverity() = %s/%s, want CVSS_V2/critical", sev.Type, sev.Level)
+	}
+}
+
 func TestDisplayPackages(t *testing.T) {
 	t.Parallel()
 

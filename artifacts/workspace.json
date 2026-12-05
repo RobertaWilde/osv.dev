@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid69585",
+  "B": "/home/dev/feedback/uid69585",
+  "sha": "1fe490c567337539662780ce3db274fbc107a3a9",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "google",
+    "repo": "osv.dev",
+    "sha": "1fe490c567337539662780ce3db274fbc107a3a9"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "osv.dev",
+    "cloneUrl": "https://github.com/RobertaWilde/osv.dev.git"
+  },
+  "at": "2026-12-05T22:12:35.917Z"
+}

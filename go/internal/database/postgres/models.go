@@ -8,6 +8,16 @@ import (
 	"time"
 )
 
+type AdvisorySeverity struct {
+	AdvisoryID      string
+	SeveritySource  string
+	Vector          string
+	NormalizedValue string
+	NormalizedScore float64
+	CvssVersion     string
+	SeverityType    string
+}
+
 type AffectedCommit struct {
 	CommitSha []byte
 	VulnID    string
